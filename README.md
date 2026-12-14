@@ -17,7 +17,13 @@ App de notas com caneta para Windows, leve e simples, inspirado no jeito de usar
 - Exportação para PDF e PNG
 - O dedo rola a página e a caneta escreve
 
-## Instalação
+## Download
+
+**[Baixar o Caderno.exe](https://github.com/nilberthsouza/caderno/releases/latest/download/Caderno.exe)**
+
+É só baixar e abrir, sem instalar nada. Precisa do Windows 10 ou 11 com .NET Framework 4.8. O executável não tem assinatura digital, então o Windows pode mostrar o aviso do SmartScreen. Nesse caso, clique em "Mais informações" e depois em "Executar assim mesmo".
+
+## Compilar e instalar pelo código
 
 Precisa do Windows 10 ou 11 com .NET Framework 4.8. No PowerShell, dentro da pasta do projeto:
 
