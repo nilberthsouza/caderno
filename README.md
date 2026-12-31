@@ -9,6 +9,7 @@ App de notas com caneta para Windows, leve e simples, inspirado no jeito de usar
 ## Recursos
 
 - Caneta com pressão, marca-texto e borracha (traço inteiro ou parcial)
+- Rabisque por cima de um traço com a caneta (zigue-zague) para apagá-lo
 - Seleção por laço para mover, redimensionar, recolorir e apagar
 - Formas: linhas, retângulos e círculos feitos à mão ficam retos
 - Caixas de texto e imagens (inclusive coladas com Ctrl+V)

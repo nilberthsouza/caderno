@@ -477,12 +477,63 @@ namespace Caderno
         void OnStroke(object s, InkCanvasStrokeCollectedEventArgs e)
         {
             var stroke = e.Stroke;
+            if (tool == Tool.Pen && ScribbleErase(stroke)) return;
             if (shapes.IsChecked == true && tool == Tool.Pen)
             {
                 var better = Shape(stroke);
                 if (better != null) { Ink.Strokes.Replace(stroke, new StrokeCollection { better }); stroke = better; }
             }
             if (stroke.GetBounds().Bottom > Current.Pages * PaperLayer.PageH - 200 && Current.Pages < 200) SetPages(Current.Pages + 1);
+        }
+
+        // Rabiscar por cima de um traço (zigue-zague) apaga o que ficou coberto.
+        bool ScribbleErase(Stroke scribble)
+        {
+            var targets = ScribbleTargets(scribble, Ink.Strokes);
+            if (targets == null || targets.Count == 0) return false;
+            Ink.Strokes.Remove(targets);
+            Ink.Strokes.Remove(scribble);
+            return true;
+        }
+
+        public static StrokeCollection ScribbleTargets(Stroke scribble, StrokeCollection all)
+        {
+            var p = scribble.StylusPoints.Select(q => q.ToPoint()).ToList();
+            if (p.Count < 12) return null;
+            var r = scribble.GetBounds();
+            double diag = Math.Sqrt(r.Width * r.Width + r.Height * r.Height);
+            if (diag < 40) return null;
+            double len = 0;
+            for (int i = 1; i < p.Count; i++) len += (p[i] - p[i - 1]).Length;
+            if (len < diag * 3) return null;
+            int rev = Math.Max(Reversals(p.Select(q => q.X).ToList()), Reversals(p.Select(q => q.Y).ToList()));
+            if (rev < 4) return null;
+            var zone = r; zone.Inflate(8, 8);
+            var hit = new StrokeCollection();
+            foreach (Stroke t in all)
+            {
+                if (t == scribble) continue;
+                var pts = t.StylusPoints;
+                if (pts.Count == 0 || !t.GetBounds().IntersectsWith(zone)) continue;
+                int inside = 0;
+                foreach (var q in pts) if (zone.Contains(q.ToPoint())) inside++;
+                if (inside >= pts.Count * 0.6) hit.Add(t);
+            }
+            return hit;
+        }
+
+        // conta as viradas de direção (balanço de pelo menos 10 px) ao longo de uma coordenada
+        static int Reversals(List<double> v)
+        {
+            int count = 0, dir = 0; double hi = v[0], lo = v[0];
+            foreach (double x in v)
+            {
+                if (x > hi) hi = x;
+                if (x < lo) lo = x;
+                if (dir != -1 && hi - x >= 10) { if (dir == 1) count++; dir = -1; lo = x; hi = x; }
+                else if (dir != 1 && x - lo >= 10) { if (dir == -1) count++; dir = 1; lo = x; hi = x; }
+            }
+            return count;
         }
 
         public static Stroke Shape(Stroke s)
